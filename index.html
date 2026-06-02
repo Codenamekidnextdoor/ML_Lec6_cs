@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Clustering Cheat Sheet | COMS3007A</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #faf9f6;
+    --surface:  #ffffff;
+    --border:   #d8d3cc;
+    --accent1:  #4a2cdb;  /* indigo */
+    --accent2:  #d62b2b;  /* red */
+    --accent3:  #1a8a5c;  /* green */
+    --accent4:  #b07800;  /* amber */
+    --accent5:  #0878b8;  /* blue */
+    --text:     #18181a;
+    --text-dim: #5c5c6e;
+    --mono:     'IBM Plex Mono', monospace;
+    --sans:     'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 9.5px;
+    line-height: 1.5;
+  }
+
+  .page {
+    width: 297mm;
+    max-width: 297mm;
+    margin: 0 auto;
+    padding: 10mm 10mm 8mm;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 6px;
+    column-gap: 8px;
+  }
+
+  /* ── Header ── */
+  .cheat-header {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 7px;
+    border-bottom: 2.5px solid var(--accent1);
+    margin-bottom: 4px;
+  }
+  .cheat-header h1 {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent1);
+    letter-spacing: -0.5px;
+  }
+  .cheat-header .sub { font-size: 8px; color: var(--text-dim); font-family: var(--mono); margin-top: 2px; }
+  .header-right { text-align: right; font-size: 8px; color: var(--text-dim); font-family: var(--mono); }
+
+  /* ── Cell ── */
+  .cell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 7px 9px;
+    break-inside: avoid;
+  }
+  .cell-title {
+    font-family: var(--mono);
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    margin-bottom: 5px;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .c1 .cell-title { color: var(--accent1); border-color: var(--accent1); }
+  .c2 .cell-title { color: var(--accent2); border-color: var(--accent2); }
+  .c3 .cell-title { color: var(--accent3); border-color: var(--accent3); }
+  .c4 .cell-title { color: var(--accent4); border-color: var(--accent4); }
+  .c5 .cell-title { color: var(--accent5); border-color: var(--accent5); }
+
+  /* ── Text ── */
+  p, li { font-size: 9px; color: var(--text); line-height: 1.5; }
+  ul { padding-left: 12px; }
+  li { margin-bottom: 1px; }
+  strong { font-weight: 600; }
+
+  /* ── Math ── */
+  .math {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    background: #f0eeff;
+    border-left: 2px solid var(--accent1);
+    padding: 4px 8px;
+    margin: 4px 0;
+    display: block;
+    color: #2a1880;
+  }
+  .math-inline {
+    font-family: var(--mono);
+    background: #eeeaff;
+    color: #2a1880;
+    padding: 0 3px;
+    border-radius: 2px;
+    font-size: 8.5px;
+  }
+  .math-r { border-color: var(--accent2); background: #fff0f0; color: #8a1010; }
+  .math-g { border-color: var(--accent3); background: #efffef; color: #0a5a30; }
+
+  /* ── Table ── */
+  table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 8.5px; }
+  th {
+    background: #f4f2ff;
+    color: var(--accent1);
+    font-family: var(--mono);
+    font-size: 7px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 3px 5px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  td { padding: 3px 5px; border: 1px solid #e8e4de; vertical-align: top; font-size: 8.5px; }
+  tr:nth-child(even) td { background: #faf9f6; }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 6.5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin: 1px;
+  }
+  .bg { background: #dcffe8; color: #1a8a5c; border: 1px solid #a5dfc0; }
+  .br { background: #ffe4e4; color: #c02020; border: 1px solid #f0b0b0; }
+  .bb { background: #e4ecff; color: #3040b0; border: 1px solid #9cb0ee; }
+  .by { background: #fff8d0; color: #9a6800; border: 1px solid #e0cc80; }
+
+  /* ── Steps (numbered) ── */
+  .steps { }
+  .step { display: flex; gap: 5px; margin-bottom: 3px; align-items: flex-start; }
+  .step-dot {
+    flex-shrink: 0;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--accent1);
+    color: white;
+    font-family: var(--mono);
+    font-size: 7px;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1px;
+    font-weight: 700;
+  }
+
+  /* ── Memory / Mnemonic ── */
+  .mnem {
+    background: #fffbed;
+    border: 1px solid #e8d880;
+    border-radius: 4px;
+    padding: 4px 7px;
+    margin: 4px 0;
+    font-size: 8.5px;
+  }
+  .mnem::before {
+    content: '🧠 ';
+    font-size: 9px;
+  }
+
+  /* ── Full width ── */
+  .full { grid-column: 1 / -1; }
+  .two-col { grid-column: span 2; }
+
+  /* ── Code ── */
+  pre {
+    font-family: var(--mono);
+    font-size: 7.5px;
+    background: #f6f4ff;
+    border: 1px solid #d0c8f0;
+    border-radius: 4px;
+    padding: 5px 7px;
+    overflow-x: auto;
+    margin: 4px 0;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .kw { color: #6030c8; font-weight: 600; }
+  .fn { color: #1080b0; }
+  .cm { color: #8a9090; font-style: italic; }
+  .nb { color: #d04000; }
+  .st { color: #207840; }
+
+  /* ── Highlight ── */
+  .hl { background: #e8f4ff; border-left: 2px solid var(--accent5); padding: 3px 6px; margin: 3px 0; font-size: 8.5px; }
+  .hl-g { background: #efffef; border-left: 2px solid var(--accent3); }
+  .hl-r { background: #fff0f0; border-left: 2px solid var(--accent2); }
+  .hl-y { background: #fffbed; border-left: 2px solid var(--accent4); }
+
+  /* ── Diagram SVG ── */
+  .dia { text-align: center; margin: 4px 0; }
+
+  /* ── Print ── */
+  @media print {
+    body { background: white; }
+    .page { padding: 8mm 8mm 6mm; }
+  }
+
+  /* Print button */
+  .print-btn {
+    position: fixed; bottom: 16px; right: 16px;
+    background: var(--accent1); color: white;
+    border: none; border-radius: 5px;
+    padding: 8px 18px; font-family: var(--mono); font-size: 11px;
+    cursor: pointer; z-index: 100;
+  }
+  @media print { .print-btn { display: none; } }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="cheat-header">
+    <div>
+      <h1>Clustering — Cheat Sheet</h1>
+      <div class="sub">Lecture 6 · COMS3007A Machine Learning · Wits University · Simon Rosen</div>
+    </div>
+    <div class="header-right">
+      Exam Scope: Lectures 0–7 (no RL)<br>
+      <strong>K-Means · Distance Metrics · Convergence · Applications</strong>
+    </div>
+  </div>
+
+  <!-- ─── CELL 1: Supervised vs Unsupervised ─── -->
+  <div class="cell c1">
+    <div class="cell-title">Supervised vs Unsupervised</div>
+    <table>
+      <tr><th>Supervised</th><th>Unsupervised</th></tr>
+      <tr><td>Has labels y</td><td><strong>No labels!</strong></td></tr>
+      <tr><td>Learn f(x,θ) → y</td><td>Find structure in X</td></tr>
+      <tr><td>Classification / Regression</td><td>Clustering, Density estimation</td></tr>
+      <tr><td>Answer key exists</td><td>Discover patterns</td></tr>
+    </table>
+    <div class="mnem"><strong>SUN:</strong> Supervised has labels. Unsupervised has None.</div>
+  </div>
+
+  <!-- ─── CELL 2: What is Clustering ─── -->
+  <div class="cell c2">
+    <div class="cell-title">Clustering</div>
+    <p><strong>Def:</strong> Automatically segment data into groups of similar points without labels.</p>
+    <p style="margin-top:4px"><strong>Good Clustering has:</strong></p>
+    <ul style="margin-top:3px">
+      <li><span class="badge bb">Intra-cluster cohesion</span> — points in same cluster <strong>close together</strong></li>
+      <li><span class="badge br">Inter-cluster separation</span> — points in diff clusters <strong>far apart</strong></li>
+    </ul>
+    <p style="margin-top:5px"><strong>Applications:</strong> customers, genes, search results, social networks, museum artefacts</p>
+    <div class="hl-r"><strong>Key:</strong> NOT classification. We don't know what the classes are — we discover them!</div>
+  </div>
+
+  <!-- ─── CELL 3: Distance Metrics ─── -->
+  <div class="cell c3">
+    <div class="cell-title">Distance Metrics</div>
+    <table>
+      <tr><th>Metric</th><th>Formula</th><th>p</th></tr>
+      <tr>
+        <td><strong>Euclidean</strong></td>
+        <td><span class="math-inline">√(Σ(xᵢᵏ−xⱼᵏ)²)</span></td>
+        <td><span class="math-inline">2</span></td>
+      </tr>
+      <tr>
+        <td><strong>Manhattan</strong></td>
+        <td><span class="math-inline">Σ|xᵢᵏ−xⱼᵏ|</span></td>
+        <td><span class="math-inline">1</span></td>
+      </tr>
+      <tr>
+        <td><strong>Minkowski</strong></td>
+        <td><span class="math-inline">(Σ|xᵢᵏ−xⱼᵏ|ᵖ)^(1/p)</span></td>
+        <td>any ≥1</td>
+      </tr>
+    </table>
+    <div class="mnem"><strong>ME in Minkowski:</strong> Manhattan=1, Euclidean=2. Both are special cases of Minkowski.</div>
+    <div class="hl">Euclidean = straight line. Manhattan = city-block (grid). Minkowski = generalization.</div>
+  </div>
+
+  <!-- ─── CELL 4: K-Means Algorithm ─── -->
+  <div class="cell c1" style="grid-column: span 2;">
+    <div class="cell-title">K-Means Algorithm</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+      <div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-dot">1</div>
+            <div><strong>INIT:</strong> Place k centroids c₁…cₖ at random locations in ℝᵈ</div>
+          </div>
+          <div class="step">
+            <div class="step-dot">2</div>
+            <div><strong>ASSIGN:</strong> For each xᵢ, find nearest centroid:<br>
+            <span class="math-inline">cⱼ = argminⱼ d(xᵢ, cⱼ)</span></div>
+          </div>
+          <div class="step">
+            <div class="step-dot">3</div>
+            <div><strong>UPDATE:</strong> Move centroid to mean of its cluster:<br>
+            <span class="math-inline">cⱼ = (1/nⱼ) Σᵢ:xᵢ→j xᵢ</span></div>
+          </div>
+          <div class="step">
+            <div class="step-dot">4</div>
+            <div><strong>REPEAT</strong> steps 2–3 until cluster assignments don't change</div>
+          </div>
+        </div>
+        <div class="mnem"><strong>IARU:</strong> Initialise → Assign → Recompute → Until stable</div>
+      </div>
+      <div>
+        <p style="margin-bottom:4px"><strong>Objective Function (WCSS):</strong></p>
+        <span class="math">J = ½ · Σᵢ₌₁ᴺ ‖xᵢ − c_{zᵢ}‖²</span>
+        <p><span class="math-inline">zᵢ</span> = cluster assignment of xᵢ. Minimise sum of squared distances to centroids.</p>
+        <p style="margin-top:4px"><strong>Complexity:</strong> <span class="math-inline">O(N · K · T)</span></p>
+        <ul style="margin-top:3px">
+          <li>N = number of data points</li>
+          <li>K = number of clusters</li>
+          <li>T = number of iterations</li>
+        </ul>
+        <div class="dia">
+          <svg width="180" height="90" viewBox="0 0 180 90">
+            <rect x="2" y="25" width="42" height="40" rx="4" fill="#e8e4ff" stroke="#4a2cdb" stroke-width="1"/>
+            <text x="23" y="42" text-anchor="middle" fill="#4a2cdb" font-size="7" font-family="IBM Plex Mono">INIT</text>
+            <text x="23" y="54" text-anchor="middle" fill="#4a2cdb" font-size="6">random</text>
+            <line x1="44" y1="45" x2="54" y2="45" stroke="#999" stroke-width="1" marker-end="url(#ar)"/>
+            <rect x="55" y="25" width="42" height="40" rx="4" fill="#ffe8e8" stroke="#d62b2b" stroke-width="1"/>
+            <text x="76" y="42" text-anchor="middle" fill="#d62b2b" font-size="7" font-family="IBM Plex Mono">ASSIGN</text>
+            <text x="76" y="54" text-anchor="middle" fill="#d62b2b" font-size="6">nearest c</text>
+            <line x1="97" y1="45" x2="107" y2="45" stroke="#999" stroke-width="1" marker-end="url(#ar)"/>
+            <rect x="108" y="25" width="42" height="40" rx="4" fill="#e8fff0" stroke="#1a8a5c" stroke-width="1"/>
+            <text x="129" y="42" text-anchor="middle" fill="#1a8a5c" font-size="7" font-family="IBM Plex Mono">UPDATE</text>
+            <text x="129" y="54" text-anchor="middle" fill="#1a8a5c" font-size="6">mean</text>
+            <path d="M150 45 Q168 10 76 10 Q55 10 55 25" fill="none" stroke="#999" stroke-width="1" stroke-dasharray="2 1" marker-end="url(#ar)"/>
+            <text x="112" y="8" fill="#999" font-size="6" font-family="IBM Plex Mono">loop</text>
+            <defs><marker id="ar" markerWidth="4" markerHeight="4" refX="3" refY="2" orient="auto"><path d="M0 0 L4 2 L0 4Z" fill="#999"/></marker></defs>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CELL 5: Convergence ─── -->
+  <div class="cell c4">
+    <div class="cell-title">Convergence</div>
+    <p><strong>Why it converges:</strong> Alternating optimisation — each step ↓ J or keeps it equal.</p>
+    <ul style="margin-top:4px">
+      <li><strong>Assign step:</strong> Assigning each point to its nearest centroid can only ↓ J</li>
+      <li><strong>Update step:</strong> Mean minimises sum of squared deviations</li>
+    </ul>
+    <div class="hl-g">J is non-negative → monotonically decreasing → must converge ✓</div>
+    <div class="hl-r"><strong>BUT:</strong> Only local minimum — different random inits can give different results!</div>
+    <div class="mnem"><strong>Fix local min:</strong> Run K-means many times, keep lowest J.</div>
+  </div>
+
+  <!-- ─── CELL 6: Limitations ─── -->
+  <div class="cell c2">
+    <div class="cell-title">Limitations (SOKKM)</div>
+    <div class="mnem"><strong>SOKKM:</strong> Sensitive | Only local | K needed | K-only spherical | Mean must exist</div>
+    <table>
+      <tr><th>Problem</th><th>Fix</th></tr>
+      <tr><td><span class="badge br">Outliers</span> pull centroids</td><td>Remove manually; random sampling; use median</td></tr>
+      <tr><td><span class="badge br">Local min</span> only</td><td>Multiple restarts with different seeds</td></tr>
+      <tr><td><span class="badge br">K required</span> upfront</td><td>Elbow method; DBSCAN; GMM with model selection</td></tr>
+      <tr><td><span class="badge br">Non-spherical</span> clusters</td><td>Nonlinear features; kernel methods</td></tr>
+      <tr><td><span class="badge br">Mean undefined</span></td><td>Use median (K-medians) or other centre</td></tr>
+    </table>
+  </div>
+
+  <!-- ─── CELL 7: Elbow Method ─── -->
+  <div class="cell c5">
+    <div class="cell-title">Choosing K — Elbow Method</div>
+    <p>Run K-means for K=1,2,3,... Plot WCSS (J) vs K. Choose K at the "elbow" — where the curve bends.</p>
+    <div class="dia">
+      <svg width="170" height="100" viewBox="0 0 170 100">
+        <line x1="20" y1="10" x2="20" y2="88" stroke="#666" stroke-width="1"/>
+        <line x1="20" y1="88" x2="165" y2="88" stroke="#666" stroke-width="1"/>
+        <text x="10" y="50" fill="#666" font-size="7" font-family="IBM Plex Mono">J</text>
+        <text x="92" y="98" text-anchor="middle" fill="#666" font-size="7" font-family="IBM Plex Mono">k</text>
+        <!-- curve -->
+        <polyline points="20,15 45,30 70,50 95,62 120,68 145,72 165,74" fill="none" stroke="#d62b2b" stroke-width="1.8"/>
+        <circle cx="20" cy="15" r="2.5" fill="#d62b2b"/>
+        <circle cx="45" cy="30" r="2.5" fill="#d62b2b"/>
+        <circle cx="70" cy="50" r="2.5" fill="#d62b2b"/>
+        <circle cx="95" cy="62" r="4" fill="#b07800" stroke="white" stroke-width="1"/>
+        <circle cx="120" cy="68" r="2.5" fill="#d62b2b"/>
+        <circle cx="145" cy="72" r="2.5" fill="#d62b2b"/>
+        <!-- elbow line -->
+        <line x1="95" y1="62" x2="95" y2="88" stroke="#b07800" stroke-width="1" stroke-dasharray="2 1"/>
+        <text x="98" y="83" fill="#b07800" font-size="6" font-family="IBM Plex Mono">elbow</text>
+        <!-- k labels -->
+        <text x="18" y="96" fill="#999" font-size="6">1</text>
+        <text x="43" y="96" fill="#999" font-size="6">2</text>
+        <text x="68" y="96" fill="#999" font-size="6">3</text>
+        <text x="93" y="96" fill="#b07800" font-size="6" font-weight="bold">4</text>
+        <text x="118" y="96" fill="#999" font-size="6">5</text>
+      </svg>
+    </div>
+    <div class="mnem">Elbow = bend in arm. Before elbow: steep drop (each cluster helps). After: flat (diminishing returns).</div>
+  </div>
+
+  <!-- ─── CELL 8: Online K-Means ─── -->
+  <div class="cell c3">
+    <div class="cell-title">Online K-Means</div>
+    <p><strong>When:</strong> Data arrives one point at a time (streaming).</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-dot">1</div>
+        <div>Init centroids randomly. Set nⱼ = 0 for all j.</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">2</div>
+        <div>Get new point xᵢ. Assign to nearest centroid j.</div>
+      </div>
+      <div class="step">
+        <div class="step-dot">3</div>
+        <div>Update: <span class="math-inline">nⱼ ← nⱼ + 1</span></div>
+      </div>
+      <div class="step">
+        <div class="step-dot">4</div>
+        <div>Update centroid:</div>
+      </div>
+    </div>
+    <span class="math math-g">cⱼ ← cⱼ + (1/nⱼ)(xᵢ − cⱼ)</span>
+    <div class="hl-g"><strong>1/nⱼ = adaptive learning rate.</strong> Shrinks as more points seen → centroid stabilises over time.</div>
+  </div>
+
+  <!-- ─── CELL 9: Applications ─── -->
+  <div class="cell c4" style="grid-column: span 2;">
+    <div class="cell-title">Applications</div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+      <div>
+        <p><strong>① Supervised Learning Aid</strong></p>
+        <p>Cluster training data → use cluster ID as feature. Discretises continuous values. Reduces dimensionality.</p>
+        <p style="margin-top:5px"><strong>② Visual Words (Bag-of-Visual-Words)</strong></p>
+        <div class="steps">
+          <div class="step"><div class="step-dot">1</div><div>Image → patches</div></div>
+          <div class="step"><div class="step-dot">2</div><div>Patches → feature vectors (colour, texture, edges)</div></div>
+          <div class="step"><div class="step-dot">3</div><div>K-means on all feature vectors → cluster IDs = "visual words" (C14, C27, C79)</div></div>
+          <div class="step"><div class="step-dot">4</div><div>Image = histogram of visual word counts</div></div>
+          <div class="step"><div class="step-dot">5</div><div>Feed K-dim representation into classifier</div></div>
+        </div>
+        <div class="hl-r"><strong>NOT classification</strong> — "grass" label never given. Just cluster IDs like "C27".</div>
+      </div>
+      <div>
+        <p><strong>③ Image Compression (Vector Quantisation)</strong></p>
+        <p>Each pixel xᵢ = (r, g, b) → 3D point. K-means on all pixels → K colour centroids = <strong>codebook</strong>.</p>
+        <p style="margin-top:3px">Replace each pixel with nearest centroid colour.</p>
+        <span class="math">Bits saved: K×24 + H×W×⌈log₂(K)⌉ vs H×W×24</span>
+        <table style="margin-top:4px">
+          <tr><th>K</th><th>Bits/pixel</th><th>vs 24 bits</th></tr>
+          <tr><td>2</td><td>1</td><td>24×</td></tr>
+          <tr><td>16</td><td>4</td><td>6×</td></tr>
+          <tr><td>64</td><td>6</td><td>4×</td></tr>
+          <tr><td>256</td><td>8</td><td>3×</td></tr>
+        </table>
+        <div class="hl-g">Byproduct: replacing pixels with centroid colours = <strong>image segmentation</strong>!</div>
+        <p style="margin-top:3px">Also called <strong>vector quantisation</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CELL 10: Code ─── -->
+  <div class="cell c1">
+    <div class="cell-title">Key Code Patterns</div>
+<pre><span class="kw">import</span> numpy as np
+
+<span class="cm"># 1) Distance (Euclidean) between all points and centroids</span>
+diffs = X[:, <span class="nb">None</span>, :] - C[<span class="nb">None</span>, :, :]  <span class="cm"># (N,k,d)</span>
+dist = (diffs**<span class="nb">2</span>).sum(-<span class="nb">1</span>)             <span class="cm"># (N,k)</span>
+assign = dist.argmin(<span class="nb">1</span>)               <span class="cm"># (N,)</span>
+
+<span class="cm"># 2) Update centroids</span>
+<span class="kw">for</span> j <span class="kw">in</span> range(k):
+    C[j] = X[assign==j].mean(<span class="nb">0</span>)
+
+<span class="cm"># 3) Objective WCSS</span>
+J = <span class="nb">0.5</span> * sum((X[i]-C[assign[i]])**<span class="nb">2</span>.sum()
+            <span class="kw">for</span> i <span class="kw">in</span> range(N))
+
+<span class="cm"># 4) Online update</span>
+n[j] += <span class="nb">1</span>
+C[j] += (<span class="nb">1</span>/n[j]) * (x_new - C[j])
+
+<span class="cm"># 5) Sklearn shortcut</span>
+<span class="kw">from</span> sklearn.cluster <span class="kw">import</span> KMeans
+km = KMeans(n_clusters=<span class="nb">4</span>, n_init=<span class="nb">10</span>).fit(X)
+print(km.inertia_)  <span class="cm"># WCSS</span></pre>
+  </div>
+
+  <!-- ─── CELL 11: Exam Formulas ─── -->
+  <div class="cell c2">
+    <div class="cell-title">Exam Formula Sheet</div>
+    <p style="margin-bottom:3px"><strong>Euclidean:</strong></p>
+    <span class="math">d(xᵢ, xⱼ) = √( Σₖ (xᵢᵏ − xⱼᵏ)² )</span>
+    <p style="margin-bottom:3px"><strong>Manhattan:</strong></p>
+    <span class="math">d(xᵢ, xⱼ) = Σₖ |xᵢᵏ − xⱼᵏ|</span>
+    <p style="margin-bottom:3px"><strong>Minkowski (general):</strong></p>
+    <span class="math">d(xᵢ, xⱼ) = ( Σₖ |xᵢᵏ − xⱼᵏ|ᵖ )^(1/p)</span>
+    <p style="margin-bottom:3px"><strong>Objective (WCSS):</strong></p>
+    <span class="math">J = ½ · Σᵢ₌₁ᴺ ‖xᵢ − c_{zᵢ}‖²</span>
+    <p style="margin-bottom:3px"><strong>Centroid update:</strong></p>
+    <span class="math">cⱼ = (1/nⱼ) · Σᵢ : xᵢ→j  xᵢ</span>
+    <p style="margin-bottom:3px"><strong>Online update:</strong></p>
+    <span class="math">cⱼ ← cⱼ + (1/nⱼ)(xᵢ − cⱼ)</span>
+    <p style="margin-bottom:3px"><strong>Complexity:</strong></p>
+    <span class="math">O(N · K · T)</span>
+    <p style="margin-bottom:3px"><strong>Compression bits/pixel:</strong></p>
+    <span class="math">⌈log₂(K)⌉ bits/pixel (index) + K×24 codebook</span>
+  </div>
+
+  <!-- ─── CELL 12: Memory Tricks ─── -->
+  <div class="cell c5">
+    <div class="cell-title">Memory Tricks</div>
+    <div class="mnem"><strong>SUN:</strong> Supervised has labels. Unsupervised has None.</div>
+    <div class="mnem"><strong>IARU:</strong> K-means steps — Init → Assign → Recompute → Until stable</div>
+    <div class="mnem"><strong>SOKKM:</strong> Weaknesses — Sensitive to outliers · Only local min · K needed · K-only spherical · Mean must exist</div>
+    <div class="mnem"><strong>ME in Minkowski:</strong> Manhattan p=1, Euclidean p=2</div>
+    <div class="mnem"><strong>Elbow trick:</strong> Look for the "kink" — before it, big gain; after, flat. It's like a real elbow joint!</div>
+    <div class="mnem"><strong>Online rate 1/nⱼ:</strong> Baby steps at first, smaller steps as you get more experienced (more points seen)</div>
+    <div class="mnem"><strong>Visual words ≠ classification:</strong> Never given the "grass" label. Just "C27". Like naming things without knowing what they are.</div>
+    <div class="mnem"><strong>Compression:</strong> Fewer colours → fewer bits → lower quality. K=16 needs only 4 bits/pixel (vs 24 bits).</div>
+  </div>
+
+  <!-- ─── FULL-WIDTH: Quick Q&A ─── -->
+  <div class="cell full c3">
+    <div class="cell-title">Quick Exam Q&amp;A</div>
+    <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+      <div>
+        <p><strong>Q:</strong> Why does J always decrease in K-means?</p>
+        <p><span class="badge bg">A:</span> Each assignment step puts each point at its nearest centroid (↓ J). Each update step moves centroid to mean (minimises WCSS for that cluster, ↓ J). Both steps monotonically reduce J.</p>
+      </div>
+      <div>
+        <p><strong>Q:</strong> Why is K-means sensitive to initialisation?</p>
+        <p><span class="badge bg">A:</span> Different starting centroid positions lead to different local minima. The objective is non-convex → many local minima exist. Fix: run multiple times, keep best J.</p>
+      </div>
+      <div>
+        <p><strong>Q:</strong> What does 1/nⱼ do in online K-means?</p>
+        <p><span class="badge bg">A:</span> Acts as an adaptive learning rate. Starts large (big moves early) → shrinks as more points seen (centroid stabilises). This ensures the running mean is maintained correctly.</p>
+      </div>
+      <div>
+        <p><strong>Q:</strong> Can K-means cluster rings/spirals?</p>
+        <p><span class="badge br">A:</span> No. K-means assumes convex, hyper-ellipsoidal clusters (because Voronoi boundaries are hyperplanes). Ring/spiral structures are non-convex. Need kernel methods or nonlinear features.</p>
+      </div>
+      <div>
+        <p><strong>Q:</strong> Image with 800×600 pixels, K=32 means. Storage?</p>
+        <p><span class="badge bg">A:</span> Index per pixel: ⌈log₂(32)⌉ = 5 bits. Codebook: 32×24 = 768 bits. Total ≈ 800×600×5 + 768 = 2,400,768 bits. Original: 800×600×24 = 11,520,000 bits. Ratio ≈ 4.8×.</p>
+      </div>
+      <div>
+        <p><strong>Q:</strong> What is the complexity of K-means?</p>
+        <p><span class="badge bg">A:</span> O(N·K·T) where N = number of data points, K = number of clusters, T = number of iterations until convergence. This makes it efficient for large N when K and T are small.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end .page -->
+
+<div style="text-align:center; font-family:IBM Plex Mono, monospace; font-size:8px; color:#aaa; padding:6px 0 10px;">
+  COMS3007A Machine Learning · Lecture 6 Clustering Cheat Sheet · Exam Scope L0–L7
+</div>
+
+</body>
+</html>
